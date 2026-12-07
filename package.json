@@ -4258,8 +4258,21 @@
   },
   "overrides": {
     "@typescript-eslint/typescript-estree@6.21.0": {
-      "minimatch": "^9.0.7"
+      "minimatch": "^11.0.10"
     },
-    "serialize-javascript": "^7.0.5"
+    "serialize-javascript": "^7.0.5",
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.10"
+    },
+    "@vscode/l10n-dev": {
+      "glob": "^14.0.6"
+    },
+    "@vscode/test-cli": {
+      "minimatch": "^11.0.10",
+      "glob": "^14.0.6"
+    },
+    "flat-cache": {
+      "rimraf": "^6.1.4"
+    }
   }
 }
