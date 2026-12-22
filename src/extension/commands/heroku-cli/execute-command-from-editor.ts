@@ -1,3 +1,5 @@
+import vscode from 'vscode';
+import { parseHerokuCall } from '../../utils/parse-heroku-call';
 import { herokuCommand } from '../../meta/command';
 import { HerokuCommandRunner } from './heroku-command-runner';
 
@@ -16,12 +18,14 @@ export class ExecuteCommandFromEditor extends HerokuCommandRunner<CommandOptions
   /**
    * @inheritdoc
    */
-  protected buildCommandShellScript(
-    _commandName: string,
-    targetDataModel: CommandOptions
-  ): Promise<string | undefined> {
+  protected buildCommandArgs(_commandName: string, targetDataModel: CommandOptions): Promise<string[] | undefined> {
     const { hydratedCommand, assignments } = targetDataModel;
-    return Promise.resolve(`${assignments}${hydratedCommand}`);
+    try {
+      return Promise.resolve(parseHerokuCall(assignments, hydratedCommand));
+    } catch (e) {
+      void vscode.window.showErrorMessage(`Unable to run command: ${(e as Error).message}`);
+      return Promise.resolve(undefined);
+    }
   }
 
   /**
