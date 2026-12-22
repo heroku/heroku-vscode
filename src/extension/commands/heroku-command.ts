@@ -1,7 +1,8 @@
-import type { ChildProcess } from 'node:child_process';
-import { exec } from 'node:child_process';
+import type { ChildProcess, SpawnOptions } from 'node:child_process';
+import { exec, spawn } from 'node:child_process';
 
 import fs from 'node:fs';
+import { resolveHerokuExecutable } from '../utils/resolve-heroku-executable';
 import vscode from 'vscode';
 import { RunnableCommand } from '../meta/command';
 import { generateRequestInit } from '../utils/generate-service-request-init';
@@ -15,6 +16,21 @@ export type HerokuCommandCompletionInfo = { exitCode: number | string; errorMess
  */
 export abstract class HerokuCommand<T> extends AbortController implements Disposable, RunnableCommand<T> {
   public static exec: typeof exec = exec;
+  public static spawn: typeof spawn = spawn;
+
+  /**
+   * Runs the Heroku CLI with an argument array. No shell is
+   * involved on any platform so argument values are never
+   * interpreted as shell syntax.
+   *
+   * @param args The arguments to pass to the Heroku CLI (excluding `heroku`)
+   * @param options Spawn options. `shell` is always forced to false.
+   * @returns The spawned child process
+   */
+  public static spawnCli(args: string[], options: SpawnOptions = {}): ChildProcess {
+    const { file, prefixArgs } = resolveHerokuExecutable();
+    return HerokuCommand.spawn(file, [...prefixArgs, ...args], { ...options, shell: false });
+  }
 
   protected readonly context: vscode.ExtensionContext | undefined;
   protected readonly outputChannel: vscode.OutputChannel | undefined;

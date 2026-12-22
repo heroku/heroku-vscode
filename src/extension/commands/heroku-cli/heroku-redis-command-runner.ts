@@ -11,7 +11,7 @@ export class HerokuRedisCommandRunner extends HerokuContextMenuCommandRunner {
   /**
    * @inheritdoc
    */
-  public async executeCommand(command: string): Promise<void> {
-    return super.executeCommand(command, this.commandName === 'redis:cli' || this.commandName === 'pg:psql');
+  public async executeCommand(args: string[]): Promise<void> {
+    return super.executeCommand(args, this.commandName === 'redis:cli' || this.commandName === 'pg:psql');
   }
 }

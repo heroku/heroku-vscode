@@ -2,6 +2,7 @@ import { Duplex } from 'node:stream';
 import vscode from 'vscode';
 import type { Command } from '@oclif/config';
 import { HerokuCommand } from '../heroku-command';
+import { resolveHerokuExecutable } from '../../utils/resolve-heroku-executable';
 import manifest from '../../meta/oclif.manifest.json';
 import { CommandMeta } from '../../manifest';
 
@@ -32,40 +33,37 @@ export abstract class HerokuCommandRunner<T> extends HerokuCommand<void> {
     this.userArgDefaults = userArgDefaults;
     this.userFlagDefaults = userFlagDefaults;
 
-    const command = await this.buildCommandShellScript(commandName, targetDataModel);
-    if (!command) {
+    const args = await this.buildCommandArgs(commandName, targetDataModel);
+    if (!args) {
       return;
     }
-    await this.executeCommand(command);
+    await this.executeCommand(args);
   }
 
   /**
-   * Builds the command string to run after
-   * receiving the necessary inputs from the
-   * user. By default the manifest definition
-   * is used.
+   * Builds the argument array to pass to the Heroku CLI after
+   * receiving the necessary inputs from the user. By default
+   * the manifest definition is used.
    *
-   * Implementors can override this function to
-   * build any shell script whatsoever when needed
-   * bearing in mind that any string returned by this
-   * function is executed in a terminal or child
-   * process and must be from a trusted source.
+   * The arguments are passed to the CLI without a shell, so
+   * each element reaches the CLI verbatim. Implementors must
+   * not join user input into a single string.
    *
    * Return `undefined` to indicate the user has
    * cancelled or that the command should not be run.
    *
    * @param commandName The name of the command to run
    * @param targetDataModel The data model to run the command against
-   * @returns The command to run or undefined if the user has cancelled
+   * @returns The CLI args (excluding `heroku`) or undefined if the user has cancelled
    */
-  protected async buildCommandShellScript(
+  protected async buildCommandArgs(
     commandName: keyof typeof manifest.commands,
     targetDataModel: T
-  ): Promise<string | undefined> {
+  ): Promise<string[] | undefined> {
     const commandManifest = manifest.commands[commandName] as CommandMeta;
     const { args, flags } = commandManifest;
 
-    let command = `heroku ${commandName}`;
+    const command: string[] = [commandName];
     const userInputByArg = this.userArgDefaults ?? new Map<string, string | undefined>();
     await this.hydrateArgs(userInputByArg, args, targetDataModel);
 
@@ -73,9 +71,13 @@ export abstract class HerokuCommandRunner<T> extends HerokuCommand<void> {
     if (cancelled) {
       return;
     }
-    for (const [, value] of userInputByArg) {
-      command += ` ${value}`;
+    const positionals = [...userInputByArg.values()].filter((v): v is string => v !== undefined);
+    // Values starting with '-' would be parsed as flags by the CLI
+    if (positionals.some((v) => v.startsWith('-'))) {
+      void vscode.window.showErrorMessage('Argument values may not start with "-".');
+      return;
     }
+    command.push(...positionals);
 
     const userInputByFlag = this.userFlagDefaults ?? new Map<string, string | undefined>();
     await this.hydrateFlags(userInputByFlag, flags, targetDataModel);
@@ -86,9 +88,9 @@ export abstract class HerokuCommandRunner<T> extends HerokuCommand<void> {
     }
 
     for (const [flag, value] of userInputByFlag) {
-      command += ` --${flag}`;
+      command.push(`--${flag}`);
       if (value) {
-        command += ` ${value}`;
+        command.push(value);
       }
     }
 
@@ -110,26 +112,27 @@ export abstract class HerokuCommandRunner<T> extends HerokuCommand<void> {
    * When <code>useTerminal</code> is true, the command
    * is executed in a terminal as fire-and-forget.
    *
-   * @param fullyHydratedCommand The fully hydrated command with all flags and args to run
+   * @param args The fully hydrated CLI args (excluding `heroku`)
    * @param useTerminal Whether to use a terminal to run the command
    * @returns A promise that resolves when the command is complete or it has been successfully sent to the terminal
    */
-  protected async executeCommand(fullyHydratedCommand: string, useTerminal?: boolean): Promise<void> {
+  protected async executeCommand(args: string[], useTerminal?: boolean): Promise<void> {
     // fire-and-forget - no way to get output but it's a "real" terminal
     if (useTerminal) {
+      // The CLI is the terminal's process so no shell parses the args
+      const { file, prefixArgs } = resolveHerokuExecutable();
       const terminal = vscode.window.createTerminal({
         name: this.commandName,
-        shellPath: vscode.env.shell,
-        shellArgs: []
+        shellPath: file,
+        shellArgs: [...prefixArgs, ...args]
       });
       terminal.show();
-      terminal.sendText(fullyHydratedCommand, true);
       return;
     }
     // Spin up the Heroku CLI and force colors.
     // A vscode.Pseudoterminal is not TTY but does
     // support ANSI colors.
-    const herokuProcess = HerokuCommand.exec(fullyHydratedCommand, {
+    const herokuProcess = HerokuCommand.spawnCli(args, {
       signal: this.signal,
       windowsHide: true,
       env: { ...process.env, FORCE_COLOR: '3', HEROKU_HEADERS: await this.getCLIHeaders() },
@@ -162,7 +165,7 @@ export abstract class HerokuCommandRunner<T> extends HerokuCommand<void> {
     let stdinBuffer = '';
     const pty: vscode.Pseudoterminal = {
       onDidWrite: writeEmitter.event,
-      open: () => writeEmitter.fire(`$ ${fullyHydratedCommand}\r\n`),
+      open: () => writeEmitter.fire(`$ ${['heroku', ...args].join(' ')}\r\n`),
       close: () => {
         this.abort();
       },

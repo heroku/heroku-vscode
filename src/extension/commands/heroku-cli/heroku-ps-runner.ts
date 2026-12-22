@@ -19,11 +19,11 @@ export class HerokuPsRunner extends HerokuContextMenuCommandRunner {
   /**
    * @inheritDoc
    */
-  protected executeCommand(fullyHydratedCommand: string, useTerminal?: boolean): Promise<void> {
+  protected executeCommand(args: string[], useTerminal?: boolean): Promise<void> {
     if (this.commandName === 'ps:scale') {
       return vscode.commands.executeCommand(ScaleFormationCommand.COMMAND_ID, this.targetDataModel) as Promise<void>;
     }
-    return super.executeCommand(fullyHydratedCommand, useTerminal);
+    return super.executeCommand(args, useTerminal);
   }
 
   /**

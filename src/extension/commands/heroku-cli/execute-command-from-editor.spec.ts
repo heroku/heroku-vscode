@@ -31,8 +31,9 @@ suite('ExecuteCommandFromEditor', () => {
       return terminalStub as unknown as vscode.Terminal;
     });
 
-    sb.replace(HerokuCommand, 'exec', ((cmd: string) => {
-      commands.push(cmd);
+    sb.replace(HerokuCommand, 'spawn', ((_file: string, args: string[], options: { shell?: boolean }) => {
+      assert.notEqual(options.shell, true);
+      commands.push(args.join('\u0000'));
       using cp = new (class extends EventEmitter {
         public stderr = new Readable({
           read() {}
@@ -48,7 +49,7 @@ suite('ExecuteCommandFromEditor', () => {
 
       setTimeout(() => cp.emit('exit', 0), 50);
       return cp;
-    }) as unknown as typeof HerokuCommand.exec);
+    }) as unknown as typeof HerokuCommand.spawn);
   });
 
   teardown(() => {
@@ -63,10 +64,16 @@ suite('ExecuteCommandFromEditor', () => {
       };
 
       await vscode.commands.executeCommand(ExecuteCommandFromEditor.COMMAND_ID, 'ps:scale', options);
-      assert.equal(
-        commands[0],
-        'APP_NAME="my-app"; GIT_BRANCH="main";heroku ps:scale web=1:Standard-1X --app $APP_NAME'
-      );
+      assert.equal(commands[0], ['ps:scale', 'web=1:Standard-1X', '--app', 'my-app'].join('\u0000'));
+    });
+
+    test('does not run commands containing shell syntax', async () => {
+      const options: CommandOptions = {
+        assignments: '',
+        hydratedCommand: 'heroku apps; calc & $(id)'
+      };
+      await vscode.commands.executeCommand(ExecuteCommandFromEditor.COMMAND_ID, 'apps', options);
+      assert.equal(commands.length, 0);
     });
   });
 });
