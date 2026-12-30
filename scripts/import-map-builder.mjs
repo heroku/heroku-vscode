@@ -33,7 +33,7 @@ async function findEsmEntry(pjsonRootPath) {
  * path to a file in node_modules. This path is usually generated
  * from the `tsc --listFiles` command.
  *
- * @param {string} filePath The path of a dependency to fnd the package-lock entry for
+ * @param {string} filePath The path of a dependency to find the package-lock entry for
  * @returns {dependencies: Record<string, string>, moduleSpecifier: string, esmEntry: string} | null
  */
 async function getPackageInfo(filePath) {

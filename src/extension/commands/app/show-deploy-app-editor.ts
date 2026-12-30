@@ -78,7 +78,7 @@ export class ShowDeployAppEditor extends HerokuCommand<void> {
       // are still valid Heroku apps but cannot be
       // deployed using the AppSetup apis which require
       // an app.json. We need create an empty app.json
-      // to include in the the tarball prior to deployment.
+      // to include in the tarball prior to deployment.
       const appJsonList = appJsonResults.map((appJson) => {
         if (appJson.status === 'fulfilled') {
           return appJson instanceof ValidatorResult ? {} : (appJson.value as AppJson);

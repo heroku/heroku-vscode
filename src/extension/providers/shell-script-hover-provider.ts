@@ -137,7 +137,7 @@ export class ShellScriptHoverProvider implements vscode.HoverProvider {
   /**
    * Gets the command metadata by the specified command node.
    *
-   * @param commandNode The sh.Word node representing the command to retrieve the metata for.
+   * @param commandNode The sh.Word node representing the command to retrieve the metadata for.
    * @returns Command or null if none found.
    */
   private static getCommandMetaByCommandNode(commandNode?: sh.Word | undefined | null): CommandMeta | null {

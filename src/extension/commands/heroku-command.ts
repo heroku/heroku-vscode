@@ -22,7 +22,7 @@ export abstract class HerokuCommand<T> extends AbortController implements Dispos
   /**
    * Constructs a new HerokuCommand
    *
-   * @param outputChannel The optional output channel. This can be used to pipe the Heroku CLI stdout or sdterr messages.
+   * @param outputChannel The optional output channel. This can be used to pipe the Heroku CLI stdout or stderr messages.
    * @param context The extension context.
    */
   public constructor(outputChannel?: vscode.OutputChannel, context?: vscode.ExtensionContext) {
@@ -33,7 +33,7 @@ export abstract class HerokuCommand<T> extends AbortController implements Dispos
 
   /**
    * Waits for the specified child process to complete.
-   * Completion is defied as exiting with or without a code
+   * Completion is defined as exiting with or without a code
    * or the child process closing, whichever is first.
    *
    * If an OutputChannel is provided, the output
@@ -42,7 +42,7 @@ export abstract class HerokuCommand<T> extends AbortController implements Dispos
    * written to the Terminal.
    *
    * @param childProcess The child process to wait on.
-   * @param outputWriter The output channel or terminal to write to. This can be used to pipe the Heroku CLI stdout or sdterr messages.
+   * @param outputWriter The output channel or terminal to write to. This can be used to pipe the Heroku CLI stdout or stderr messages.
    * @returns HerokuCommandCompletionInfo
    */
   public static async waitForCompletion(

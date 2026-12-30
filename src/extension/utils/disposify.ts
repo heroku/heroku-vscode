@@ -2,7 +2,7 @@
  * Wraps a vscode.Disposable to make it compatible
  * with the `using` syntax.
  *
- * @param disposable The objet with the 'dispose' method defined
+ * @param disposable The object with the 'dispose' method defined
  * @returns The disposable resource.
  */
 export function disposify<T extends { dispose: () => void }>(disposable: T): T & Disposable {
