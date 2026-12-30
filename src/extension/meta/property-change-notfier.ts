@@ -22,7 +22,7 @@ export type PropertyChangedEventMap<T> = {
  * const user = propertyChangeNotifierFactory({userName: 'john.doe', firstName: 'john', lastName: 'Doe'});
  * user.addListener(PropertyChangedEvent.PROPERTY_CHANGED, event => {
  *  const {prop, newValue, oldValue} = event;
- *  // Handle the change in a meaninful way
+ *  // Handle the change in a meaningful way
  * });
  *
  * user.firstName = 'John';
@@ -136,7 +136,7 @@ export class PropertyChangedEvent<T> extends Event {
    * Constructs a new PropertyChangedEvent
    *
    * @param property The property that has changed.
-   * @param newValue The new value assigned to the specifid property.
+   * @param newValue The new value assigned to the specified property.
    * @param oldValue The old value prior to the change.
    * @param source The source object. This is the unproxied source object.
    */
@@ -150,7 +150,7 @@ export class PropertyChangedEvent<T> extends Event {
   }
 }
 /**
- * Factory fuction used to proxy an object's property writes.
+ * Factory function used to proxy an object's property writes.
  *
  * @param target The object to listen for property changes on.
  * @returns The Bindable object which emits when property changes occur.

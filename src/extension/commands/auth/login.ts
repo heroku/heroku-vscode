@@ -244,7 +244,7 @@ export class LoginCommand extends HerokuCommand<AuthCompletionInfo> {
    * Determines if the extension is running in a container
    * such as a GitHub Codespace, Code Builder or Docker
    *
-   * @returns true if the extenion is running in a container.
+   * @returns true if the extension is running in a container.
    */
   private isRunningInContainer(): boolean {
     return (

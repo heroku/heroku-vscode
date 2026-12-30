@@ -101,7 +101,7 @@ export class DeployToHeroku extends HerokuCommand<DeploymentResult> {
    *
    * This function orchestrates the following steps:
    * 1. Determines if the app.json configuration file exists and is valid
-   * 2. Determines if the the Procfile exists
+   * 2. Determines if the Procfile exists
    * 2. Creates and deploys a new Heroku application
    *
    * The deployment process is displayed in a progress notification that can be cancelled

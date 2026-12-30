@@ -10,7 +10,7 @@ import { HerokuContextMenuCommandRunner } from './heroku-context-menu-command-ru
 @herokuCommand({ outputChannelId: HerokuOutputChannel.CommandOutput })
 /**
  * The HerokuPsRunner is used to run commands
- * related to Dynos either from the command pallette
+ * related to Dynos either from the command palette
  * or the context menu of the Dynos view.
  */
 export class HerokuPsRunner extends HerokuContextMenuCommandRunner {

@@ -153,7 +153,7 @@ export class LogStreamClient extends EventEmitter {
     // "app[web.1]: State changed from starting to up" - captures 'app', 'web.1', 'starting' and 'up' values
     stateChanged: /([a-zA-Z0-9-]+)(?:\[)([a-zA-Z0-9-.]+)(?:\]: )(?:State changed from )(\w+)(?: to )(\w+)/,
 
-    // "app[heroku-postgres]: Update DATABSE by user@heroku.com" - captures 'app', 'heroku-postgres' and 'DATABASE'
+    // "app[heroku-postgres]: Update DATABASE by user@heroku.com" - captures 'app', 'heroku-postgres' and 'DATABASE'
     attachmentsUpdate: /([a-zA-Z0-9-]+)(?:\[)([a-zA-Z0-9-.]+)(?:\]: )(?:Update )([A-Z_\s]+)(?:by)/,
 
     // Detach LOGDNA (@ref:logdna-deep-31633) - captures 'LOGDNA' and 'logdna-deep-31633'
@@ -280,7 +280,7 @@ export class LogStreamClient extends EventEmitter {
     for (const result of logSessions) {
       const { status } = result;
       if (status === 'rejected') {
-        logExtensionEvent(`Live updates unavaiable: ${result.reason}`);
+        logExtensionEvent(`Live updates unavailable: ${result.reason}`);
         continue;
       }
       const logSession = result.value;
